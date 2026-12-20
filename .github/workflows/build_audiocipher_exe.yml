@@ -1,0 +1,35 @@
+name: Build Set0xLAB AudioCipher EXE
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller & optional audio deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller numpy sounddevice
+
+      - name: Build Set0xLAB-AudioCipher.exe
+        run: |
+          pyinstaller --noconfirm --onefile --windowed --icon assets\audiocipher.ico --name Set0xLAB-AudioCipher audiocipher.py
+
+      - name: Upload Windows EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Set0xLAB-AudioCipher-Windows-EXE
+          path: dist\Set0xLAB-AudioCipher.exe
+          if-no-files-found: error
